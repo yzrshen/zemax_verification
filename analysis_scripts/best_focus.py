@@ -118,7 +118,7 @@ for i in range(image_count):
     # Ask for thread offset
     thread_offset_mm = simpledialog.askfloat(
         "User input",
-        "Thread offset (mm)"
+        "Thread position (mm)"
     )
     if thread_offset_mm is None:
         print("No user input, next image")
@@ -159,9 +159,9 @@ for sharpness in sharpnesses:
 
 plt.figure()
 plt.scatter(offsets, sharpnesses)
-plt.xlabel("Thread offset (mm)")
+plt.xlabel("Thread position (mm)")
 plt.ylabel("Laplacian variance")
-plt.title("Image sharpness vs. focus position")
+plt.title("Image sharpness vs. thread position")
 plt.show()
 
 

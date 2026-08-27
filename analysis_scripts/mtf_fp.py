@@ -1,9 +1,14 @@
+pixel_pitch_um = 1.4
+sensor_width_px = 2592
+sensor_height_px = 1944
+
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 
 import tkinter as tk
 from tkinter import filedialog, simpledialog
+
 
 # ---------------------------------------------------------
 # Open a file-selection window
@@ -113,26 +118,37 @@ crop = gray_image[
 # Find field position of slanted edge
 # ---------------------------------------------------------
 
-# Find center of original image in coordinates
+# Image dimensions
 original_height, original_width = image.shape[:2]
+
+# Image center
 center_x = original_width / 2
 center_y = original_height / 2
 
-# Find center of crop in coordinates
+# Crop center in original image coordinates
 crop_height, crop_width = crop.shape[:2]
 
 crop_center_x = x + crop_width / 2
 crop_center_y = y + crop_height / 2
 
-# Calculate distance between image centers
-distance_x = crop_center_x - center_x
-distance_y = center_y - crop_center_y
+# Convert image coordinates to sensor displacement in pixels
+field_x_px = (
+    (crop_center_x - center_x)
+    / original_width
+    * sensor_width_px
+)
 
-# Convert distances into normalized field positions
-field_x = distance_x / (original_width / 2)
-field_y = distance_y / (original_height / 2)
+field_y_px = (
+    (center_y - crop_center_y)
+    / original_height
+    * sensor_height_px
+)
 
-print(f"Field position: ({field_x:.3f}, {field_y:.3f})")
+# Convert sensor pixels to millimetres
+field_x_mm = field_x_px * pixel_pitch_um / 1000
+field_y_mm = field_y_px * pixel_pitch_um / 1000
+
+print(f"Field position: ({field_x_mm:.3f}, {field_y_mm:.3f}) mm")
 
 
 # ---------------------------------------------------------
@@ -342,6 +358,7 @@ frequencies_cpp = np.fft.rfftfreq(
     d=bin_width
 )
 
+frequencies_cmm = frequencies_cpp * 1000 / pixel_pitch_um
 
 # ---------------------------------------------------------
 # Plot the detected edge
@@ -411,35 +428,35 @@ from matplotlib.widgets import TextBox
 plt.figure()
 plt.subplots_adjust(bottom=0.2)
 
-plt.plot(frequencies_cpp, mtf * 100)
+plt.plot(frequencies_cmm, mtf)
+plt.xlim(0, 740)
+plt.ylim(0, 1.05)
 
-# 0.5 cpp is Nyquist frequency
-plt.xlim(0, 0.5)
-plt.ylim(0, 105)
-
-plt.xlabel("Spatial frequency, cycles/pixel")
+plt.xlabel("Spatial frequency, cycles/millimeter")
 plt.ylabel("Contrast transfer, %")
 plt.title("Modulation Transfer Function")
 plt.grid()
 
+def calculate_cmm(text):
+    mtf_request = float(text)
 
-def calculate_mtf(text):
-    frequency = float(text)
-
-    # np.interp(requested_x, known_x_values, known_y_values)
-    mtf_value = np.interp(
-        frequency,
-        frequencies_cpp,
-        mtf * 100
+    cmm_value = np.interp(
+        mtf_request,
+        mtf[::-1],
+        frequencies_cmm[::-1]
     )
-    print(f"MTF at {frequency} cycles/pixel: {mtf_value:.1f}%")
+
+    print(
+        f"Spatial frequency at {mtf_request} MTF: "
+        f"{cmm_value:.1f} cycles/mm"
+    )
 
 # Create area for input box [left position, bottom position, width, height]
     # Decimals values represent percent of the figure
 box_area = plt.axes([0.35, 0.05, 0.25, 0.06])
-frequency_box = TextBox(box_area, "Frequency: ")
+frequency_box = TextBox(box_area, "Requested MTF: ")
 
-# Run calculate_mtf when user presses enter
-frequency_box.on_submit(calculate_mtf)
+# Run calculate_cmm when user presses enter
+frequency_box.on_submit(calculate_cmm)
 
 plt.show()
