@@ -1,13 +1,5 @@
 # Optical Model Validation
 
-## TODO:
-- project motivation in overview
-- Fix FOV/EFL table to include averages across the board
-- Add images
-    - "ensure graph looks like this"
-    - experiment setup
-    - 
-
 <details>
 <summary>Table of Contents</summary>
 
@@ -209,3 +201,12 @@ Install [Ansys Zemax OpticStudio](https://ansys.synopsys.com/en-gb//academic/stu
 > 6. Record spatial frequencies for each respective MTF value
 > 7. Repeat steps 4-6 for each field position
 > 8. Compare simulation and experimental spacial frequencies for all 3 MTF values at each field position
+
+
+## TODO:
+- project motivation in overview
+- Fix FOV/EFL table to include averages across the board
+- Add images
+    - "ensure graph looks like this"
+    - experiment setup
+    - 
